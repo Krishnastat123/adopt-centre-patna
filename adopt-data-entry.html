@@ -1,0 +1,93 @@
+<!doctype html><meta charset="utf-8"><title>ADOPT data entry</title>
+<meta name="claude:search" content="Data entry software for tracking HTAIn technology adoption by an ADOPT centre. Enter technologies, adoption details, barriers, post-HTA evaluation and action-taken responses, see a status summary and export to Excel.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f3f6f6;--card:#fff;--ink:#132a2e;--mut:#526a6e;--line:#c9d6d7;--acc:#0b6e6a;--on:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1b1d;--card:#172628;--ink:#e4eeee;--mut:#9db3b5;--line:#31474a;--acc:#5cc4bd;--on:#06201f}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1b1d;--card:#172628;--ink:#e4eeee;--mut:#9db3b5;--line:#31474a;--acc:#5cc4bd;--on:#06201f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}h1{font:600 1.5rem Georgia,serif;margin:0 0 4px}p{color:var(--mut);margin:4px 0 10px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}button{font:inherit;padding:9px 14px;border:1px solid var(--acc);border-radius:6px;background:none;color:var(--acc)}
+button.on,button.go{background:var(--acc);color:var(--on)}
+.box,details{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}summary{font-weight:600;cursor:pointer}
+label{display:block;margin:10px 0;font-size:.92rem}input,select,textarea{display:block;width:100%;font:inherit;padding:8px;margin-top:4px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}#msg{min-height:1.4em;color:var(--acc);font-weight:600}
+</style>
+<main><h1>ADOPT data entry</h1><p id="where">Connecting to storage…</p><nav id="nav"></nav><div id="msg" role="status"></div><div id="view"></div></main>
+<script>
+const Q=[{"ref": "I.1", "section": "Mapping", "q": "Which health technologies already appraised by HTAIn are relevant to each assigned state, and to which health programme and stakeholder does each one map?", "data": "Technology, HTA study, recommendation, programme, stakeholder, state", "draft": "[N] appraised technologies have been mapped to [N] health programmes and their stakeholders in [states]. Mapping is given in Tech_Register."}, {"ref": "I.2", "section": "Mapping", "q": "Which technologies have been identified or prioritised as relevant to the allocated states? Report them against health programmes and stakeholders, with the basis for prioritisation.", "data": "Priority level, criteria (disease burden, programme fit, state demand), stakeholder consulted", "draft": "[N] technologies have been prioritised for [state] using [criteria]. Consultations held with [officials] on [dates]."}, {"ref": "I.3", "section": "Mapping", "q": "What is the adoption status of each technology: (A) adopted, (B) adopted but not implemented, or (C) not adopted?", "data": "Status and evidence for it", "draft": "Of [N] technologies: [n] adopted and implemented, [n] adopted but not implemented, [n] not adopted, [n] under verification."}, {"ref": "A.1", "section": "Adopted", "q": "In what date or year was each technology adopted, and which government order(s) or circular(s) record it?", "data": "Date/year, GO number, copy of order", "draft": "[Technology] was adopted in [year] through [GO/circular no. and date] (annexed)."}, {"ref": "A.2", "section": "Adopted", "q": "Has the stakeholder published guidelines or SOPs for adopting the technology? Give the reference.", "data": "Title, issuing body, year, link", "draft": "Guidelines/SOPs [are / are not] available. Reference: [title, year]."}, {"ref": "A.3", "section": "Adopted", "q": "At which level(s) of health care has the technology been adopted?", "data": "SHC/AAM, PHC, CHC, SDH, DH, medical college", "draft": "Adopted at [levels]."}, {"ref": "A.4", "section": "Adopted", "q": "What financing mechanism supports adoption in the state: PIP, State procurement corporation, state budget or other?", "data": "Budget head, amount, year", "draft": "Financed through [mechanism], budget head [ ], Rs [ ] in [year]."}, {"ref": "A.5", "section": "Adopted", "q": "Who is the decision owner in the state for adoption of this technology?", "data": "Designation and department", "draft": "The decision owner is [designation, department]."}, {"ref": "A.6", "section": "Adopted", "q": "Has the technology been implemented in the state?", "data": "Yes / Partial / No, with evidence", "draft": "Implementation status: [Yes/Partial/No] as of [date], based on [evidence]."}, {"ref": "A.7", "section": "Adopted", "q": "At what level of care was implementation intended, and where is the technology actually available and in use?", "data": "Intended level; facilities where available; facilities where in use", "draft": "Intended at [level]. Available at [n] facilities and in use at [n], in [districts]."}, {"ref": "B.1", "section": "Not implemented", "q": "Who are the implementing agencies and key stakeholders?", "data": "Agency, officer designation, role", "draft": "The implementing agency is [ ]; key stakeholders are [ ]."}, {"ref": "B.2", "section": "Not implemented", "q": "What was the route of adoption (NHM, state procurement agency, state health programme etc.), and where are the bottlenecks: funding source, decision mechanism or procurement channel, at each level?", "data": "Route, stage stuck, level (state/district/facility)", "draft": "Route: [ ]. The main bottleneck is [ ] at [level]."}, {"ref": "B.3", "section": "Not implemented", "q": "What other barriers exist: procurement delays, budget constraints, supply chain, manpower training, infrastructure and service delivery?", "data": "Barrier category, description, severity, proposed action", "draft": "Barriers found: [ ]. Proposed action: [ ], owner [ ], by [date]."}, {"ref": "C.i", "section": "Not adopted", "q": "Is the technology under consideration, or has it been proposed in the Program Implementation Plan or state budget?", "data": "Proposal status, year, reference", "draft": "[Technology] is [under consideration / proposed in PIP or budget for year / not proposed]. Source: [ ]."}, {"ref": "C.ii", "section": "Not adopted", "q": "What are the barriers to uptake, as identified in discussion with stakeholders (e.g. low awareness of the HTAIn recommendation, budget constraints)?", "data": "Barrier, who reported it, date of discussion", "draft": "Discussions with [officials] on [date] identified [barriers]. Planned action: [ ]."}, {"ref": "II.a", "section": "Post-HTA: Reach", "q": "Is the technology recommended by HTAIn reaching those eligible, and to what extent? Cover eligible population (age, gender, level of care), proportion benefited, availability and functionality at facilities, coverage across districts, facility levels and locations, and actual versus HTA-assumed uptake with strategies to improve it.", "data": "Eligible number; number reached; facilities available/functional; districts covered; assumed uptake", "draft": "We propose to assess reach using HTA report, HMIS, programme records, facility survey. Coverage = number reached / eligible population."}, {"ref": "II.b", "section": "Post-HTA: Fidelity", "q": "Is it delivered as intended? Are target group, setting, care provider, protocol, follow-up and referral as recommended? What changed (e.g. facility level, screening interval), why, and does it alter cost or effectiveness assumptions in the HTA model?", "data": "Each core component: HTA vs actual, reason, effect on model", "draft": "We propose to assess fidelity using HTA report, observation checklist, interviews. Compare each core component against the HTA and record every deviation."}, {"ref": "II.c", "section": "Post-HTA: Cost", "q": "What did it cost against the HTA estimate? State procurement price versus HTAIn recommended price; recurrent costs (HR, training, consumables, maintenance, supply chain, miscellaneous); actual expenditure versus estimated budget impact; reasons for variation.", "data": "Unit price, recurrent costs, expenditure, HTA budget impact", "draft": "We propose to assess cost using Procurement corporation, accounts, HTA report. Variance % = (actual - HTA estimate) / HTA estimate, same price year."}, {"ref": "II.d", "section": "Post-HTA: Other effects", "q": "Were other costs or services affected? Provider workload, testing, referrals, treatment and time; savings from fewer hospitalisations or infections; adverse events, data entry burden, out-of-pocket spending, inequities and waste disposal.", "data": "Before/after workload and service use; adverse events; OOP", "draft": "We propose to assess other effects using Facility records, provider and patient interviews. Compare before and after adoption, or with non-adopting districts."}, {"ref": "II.e", "section": "Post-HTA: Outcomes", "q": "Did health outcomes improve? Are the benefits estimated in the HTA being achieved in real-world settings (early detection, early treatment, disease control, morbidity, mortality)?", "data": "Outcome indicators: baseline, current, HTA estimate", "draft": "We propose to assess outcomes using HMIS, registries, follow-up study. Report observed against HTA-estimated benefit and note attribution limits."}, {"ref": "II.f", "section": "Post-HTA: ROI", "q": "What is the realised return on investment at actual implementation level, compared with potential ROI at full implementation?", "data": "Monetised benefits and costs, actual and full coverage", "draft": "We propose to assess roi using HTA model re-run with field data. ROI = (benefits - costs) / costs, at actual and at full coverage."}, {"ref": "II.g", "section": "Post-HTA: Future research", "q": "What future HTA research is needed: re-assessment, a newer alternative, scale-up to other states, differences in benefit by population group or region?", "data": "Question, rationale, priority", "draft": "We propose to assess future research using Findings from a to f, horizon scanning. [Re-assessment needed: Yes/No, reason]. [Alternatives]. [Transferability]. [Equity]."}];
+const F={A:["Date/year of adoption","GO / circular reference","Guidelines/SOP reference","Level(s) of care","Financing mechanism","Decision owner","Implemented? (Yes/Partial/No)","Intended level","Where available","Where in use"],
+B:["Implementing agency","Key stakeholders","Route of adoption","Funding bottleneck","Decision bottleneck","Procurement bottleneck / delay","Budget constraint","Supply chain","Training","Infrastructure / service delivery","Proposed action"],
+C:["Under consideration?","In PIP / state budget? (ref)","Stakeholders consulted","Date of discussion","Awareness barrier","Budget barrier","Other barriers","Proposed action"],
+P:["Eligible population definition","Eligible number","Number reached","Facilities functional / total","District & level coverage","HTA assumed uptake %","Uptake strategies","Changes in delivery & reasons","Effect on cost/effectiveness","HTA price (Rs)","State price (Rs)","Recurrent costs (Rs/yr)","HTA budget impact (Rs)","Actual expenditure (Rs)","Workload / service effects","Adverse events, OOP, equity, data, waste","Outcomes: observed vs HTA","Realised ROI","Potential ROI","Future research questions"]};
+const BASE=["State","Technology","HTAIn study / recommendation","Health programme","Stakeholder","Priority","Adoption status"];
+const ST=["A - Adopted and implemented","B - Adopted not implemented","C - Not adopted","Under verification"];
+const OPT={Priority:["","High","Medium","Low"],"Adoption status":ST,Status:["Not started","In progress","Completed"]};
+let db=null,ready=false,data={tech:{},resp:{}},tab="Technologies",edit=null;
+const $=s=>document.querySelector(s),el=(t,x,p)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(p)p.append(e);return e};
+const say=t=>$("#msg").textContent=t;
+function btn(t,fn,p,c){const b=el("button",t,p);b.className=c||"";b.onclick=fn;return b}
+function field(p,n,v,area){const l=el("label",n,p),o=OPT[n],i=el(o?"select":area?"textarea":"input",null,l);if(o)o.forEach(x=>el("option",x,i).value=x);i.value=v||(o?o[0]:"");i.dataset.k=n;return i}
+const read=b=>Object.fromEntries([...b.querySelectorAll("[data-k]")].map(i=>[i.dataset.k,i.value.trim()]));
+const local=()=>{try{localStorage.setItem("adopt",JSON.stringify(data));return true}catch(e){return false}};
+async function save(kind,id,v){
+ if(!ready){say("Storage is still loading. Try again in a moment.");return false}
+ try{if(db)await db.collection(kind).doc(id).set(v);data[kind][id]=v;if(!db&&!local())throw 0;say("Saved");return true}
+ catch(e){say("Not saved. Check your connection or access, then save again.");return false}}
+async function remove(id){try{if(db)await db.collection("tech").doc(id).delete();delete data.tech[id];if(!db)local();edit=null;say("Deleted");draw()}catch(e){say("Not deleted. Try again.")}}
+const pct=(a,b,m)=>a!==""&&a!=null&&+b?+(((+String(a).replace(/,/g,""))/(+String(b).replace(/,/g,""))-(m?1:0))*100).toFixed(1):"";
+const calc=r=>({"Coverage %":pct(r["Number reached"],r["Eligible number"]),"Price variance %":pct(r["State price (Rs)"],r["HTA price (Rs)"],1),"Expenditure variance %":pct(r["Actual expenditure (Rs)"],r["HTA budget impact (Rs)"],1)});
+function form(v){
+ const id=edit,box=el("div",null,$("#view"));box.className="box";
+ BASE.forEach(n=>field(box,n,v[n]));
+ const more=el("div",null,box);
+ const extra=()=>{const cur={...v,...read(box)};more.textContent="";const k=cur["Adoption status"][0],g=[];
+  if("ABC".includes(k))g.push([k,{A:"Adoption details",B:"Barriers to implementation",C:"Reasons for non-adoption"}[k]]);
+  if(k=="A"||k=="B")g.push(["P","Post-HTA evaluation"]);
+  g.forEach(([key,title])=>{const d=el("details",null,more);d.open=key!="P";el("summary",title,d);F[key].forEach(n=>field(d,n,cur[n]))})};
+ box.querySelector('[data-k="Adoption status"]').onchange=()=>{Object.assign(v,read(box));extra()};extra();
+ btn("Save technology",async()=>{const r={...v,...read(box)};if(!r.State||!r.Technology)return say("Enter both State and Technology.");if(await save("tech",id,r)){edit=null;draw()}},box,"go");
+ btn("Cancel",()=>{edit=null;draw()},box);
+ if(data.tech[id]){let sure=false;const d=btn("Delete",()=>{if(sure)return remove(id);sure=true;d.textContent="Tap again to delete"},box)}
+}
+function draw(){
+ const n=$("#nav");n.textContent="";["Technologies","Observations","Summary"].forEach(t=>btn(t,()=>{tab=t;edit=null;say("");draw()},n,t==tab?"on":""));
+ btn("Download Excel",excel,n);
+ const v=$("#view");v.textContent="";if(!ready)return;
+ const T=Object.entries(data.tech);
+ if(tab=="Technologies"){
+  if(edit)return form({...data.tech[edit]});
+  btn("Add technology",()=>{edit="T"+Date.now().toString(36).toUpperCase();draw()},v,"go");
+  if(!T.length)el("p","No technologies yet. Add one for each state and technology pair.",v);
+  T.forEach(([id,r])=>{const d=el("div",null,v);d.className="box row";const s=el("div",null,d);el("strong",r.Technology,s);el("p",r.State+", "+r["Adoption status"],s);btn("Edit",()=>{edit=id;draw()},d)});
+ }else if(tab=="Observations"){
+  Q.forEach(q=>{const s=data.resp[q.ref]||{},d=el("details",null,v);const h=el("summary",q.ref+" "+q.section+" ("+(s.Status||"Not started")+")",d);
+   el("p",q.q,d);el("p","Data to collect: "+q.data,d);el("p","Draft: "+q.draft,d);
+   field(d,"Action taken so far",s["Action taken so far"],1);field(d,"Status",s.Status);field(d,"Person responsible",s["Person responsible"]);field(d,"Target date",s["Target date"]).type="date";
+   btn("Save response",async()=>{const r=read(d);if(await save("resp",q.ref,r))h.textContent=q.ref+" "+q.section+" ("+r.Status+")"},d,"go")});
+ }else{
+  const line=(a,b)=>{const d=el("div",null,v);d.className="box row";el("span",a,d);el("strong",b,d)};
+  line("Technologies registered",T.length);ST.forEach(s=>line(s,T.filter(x=>x[1]["Adoption status"]==s).length));
+  line("Adopted, GO reference missing",T.filter(([,r])=>"AB".includes(r["Adoption status"][0])&&!r["GO / circular reference"]).length);
+  line("Observations completed",Q.filter(q=>data.resp[q.ref]?.Status=="Completed").length+" of "+Q.length);
+ }
+}
+async function excel(){
+ if(!ready)return say("Storage is still loading.");
+ const wb=XLSX.utils.book_new(),T=Object.entries(data.tech);
+ const add=(name,rows,head)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows,{header:head}),name);
+ const pick=(r,keys)=>Object.fromEntries(keys.map(k=>[k,r[k]||""]));
+ add("Responses",Q.map(q=>({Ref:q.ref,Question:q.q,Draft:q.draft,...pick(data.resp[q.ref]||{},["Action taken so far","Status","Person responsible","Target date"])})));
+ add("Tech_Register",T.map(([id,r])=>({"Tech ID":id,...pick(r,BASE)})),["Tech ID",...BASE]);
+ [["A","A_Adopted"],["B","B_Not_Implemented"],["C","C_Not_Adopted"],["P","Post_HTA"]].forEach(([k,name])=>add(name,T.filter(([,r])=>k=="P"?"AB".includes(r["Adoption status"][0]):r["Adoption status"][0]==k).map(([id,r])=>({"Tech ID":id,State:r.State,Technology:r.Technology,...pick(r,F[k]),...(k=="P"?calc(r):{})})),["Tech ID","State","Technology",...F[k]]));
+ const file="ADOPT_data.xlsx",blob=new Blob([XLSX.write(wb,{type:"array",bookType:"xlsx"})]);
+ try{const d=await window.claude?.use("downloads");if(d)await d.save({filename:file,data:blob});else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=file;a.click()}}catch(e){say("Download did not complete. Try again.")}
+}
+(async()=>{draw();
+ try{db=await window.claude?.use("db")}catch(e){db=null}
+ if(!db){try{data=JSON.parse(localStorage.getItem("adopt"))||data}catch(e){}ready=true;$("#where").textContent="Saved on this device only. Download Excel regularly as a backup.";return draw()}
+ const got={};
+ ["tech","resp"].forEach(k=>db.collection(k).onSnapshot(s=>{data[k]=Object.fromEntries(s.docs.map(d=>[d.id,{...d.data()}]));got[k]=1;if(got.tech&&got.resp){const first=!ready;ready=true;$("#where").textContent="Saved online. Enter aggregate data only, no patient identifiers.";if(first||(!edit&&tab!="Observations"))draw()}},()=>say("Could not load saved data. Reopen the page.")));
+})();
+</script>
